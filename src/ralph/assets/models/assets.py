@@ -6,7 +6,7 @@ from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator, RegexValidator
-from django.db import models
+from django.db import models, transaction
 from django.utils.translation import gettext_lazy as _
 from mptt.models import MPTTModel, TreeForeignKey
 
@@ -276,19 +276,18 @@ class AssetLastHostname(models.Model):
         )
 
     @classmethod
-    # TODO: select_for_update
+    @transaction.atomic
     def increment_hostname(cls, prefix, postfix=""):
         obj, created = cls.objects.get_or_create(
             prefix=prefix,
             postfix=postfix,
         )
         if not created:
-            # F() avoid race condition problem
-            obj.counter = models.F("counter") + 1
-            obj.save()
-            return cls.objects.get(pk=obj.pk)
-        else:
-            return obj
+            # Lock the existing row before reading and allocating its next counter.
+            obj = cls.objects.select_for_update().get(pk=obj.pk)
+            obj.counter += 1
+            obj.save(update_fields=["counter"])
+        return obj
 
     @classmethod
     def get_next_free_hostname(
