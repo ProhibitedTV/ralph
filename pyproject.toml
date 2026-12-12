@@ -96,7 +96,7 @@ dependencies = [
   "requests==2.32.4",
   "rq==1.16.2",
   "setuptools<66.0",
-  "simplejson==3.8.2",
+  "simplejson>=4.1.1,<5",
   "six==1.16.0",
   "social-auth-app-django>=5.4.3",
   "statsd<4.0.0",

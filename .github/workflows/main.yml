@@ -108,6 +108,31 @@ jobs:
           print("Locked editable install and all Ralph console entry points verified")
           PY
 
+      - name: Verify modern JSON compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from decimal import Decimal
+          from importlib.metadata import version
+          import simplejson
+          import requests
+          from requests.exceptions import JSONDecodeError
+
+          assert version("simplejson") == "4.1.1"
+          payload = {"asset": "Ralph", "amount": Decimal("12.34"), "values": [1, None, True]}
+          assert simplejson.loads(simplejson.dumps(payload), use_decimal=True) == payload
+          response = requests.Response()
+          response.encoding = "utf-8"
+          response._content = b'{"asset":"Ralph","active":true}'
+          assert response.json() == {"asset": "Ralph", "active": True}
+          response._content = b'not JSON'
+          try:
+              response.json()
+          except JSONDecodeError:
+              pass
+          else:
+              raise AssertionError("Malformed JSON was accepted")
+          PY
+
       - name: Check formatting
         run: mise run checks
 
