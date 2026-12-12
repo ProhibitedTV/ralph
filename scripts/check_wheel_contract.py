@@ -51,6 +51,16 @@ def check_wheel(path: Path) -> None:
         assert metadata["Name"].lower() == "ralph", metadata["Name"]
         assert metadata["Version"], "Missing distribution version"
         assert metadata["Requires-Python"], "Missing supported Python metadata"
+        assert metadata["Summary"] == (
+            "Advanced Asset Management and DCIM system for data center and back office."
+        )
+        assert "opensource@allegro.pl" in metadata["Author-email"]
+        assert "Allegro.pl Sp. z o.o. and Contributors" in metadata["Author-email"]
+        assert metadata["License"] == "Apache Software License v2.0"
+        assert "Programming Language :: Python :: 3.10" in metadata.get_all("Classifier")
+        assert "Framework :: Django" in metadata.get_all("Classifier")
+        assert "Homepage, http://ralph.allegrogroup.com/" in metadata.get_all("Project-URL")
+        assert metadata["Description-Content-Type"] == "text/markdown"
         prefix = metadata_path.removesuffix("METADATA")
         assert prefix.removesuffix("/").removesuffix(".dist-info") == "-".join(
             path.name.split("-")[:2]
