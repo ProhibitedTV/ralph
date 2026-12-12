@@ -2,9 +2,9 @@ name: Production image smoke test
 
 on:
   push:
-    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup]
+    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke]
   pull_request:
-    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup]
+    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup]
   workflow_dispatch:
 
 permissions:
@@ -117,6 +117,62 @@ jobs:
             sleep 2
           done
           exit 1
+
+      - name: Verify authenticated admin and session API
+        run: |
+          docker exec -i ralph-ci-web /opt/ralph/ralph-core/bin/python - <<'PY'
+          import http.cookiejar
+          import json
+          from html.parser import HTMLParser
+          from urllib.error import HTTPError
+          from urllib.parse import urlencode, urlsplit
+          from urllib.request import HTTPCookieProcessor, Request, build_opener
+
+          base = "http://127.0.0.1:8000"
+          api = base + "/api/users/?limit=10"
+          cookies = http.cookiejar.CookieJar()
+          client = build_opener(HTTPCookieProcessor(cookies))
+
+          class LoginForm(HTMLParser):
+              token = None
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "input" and attrs.get("name") == "csrfmiddlewaretoken":
+                      self.token = attrs.get("value")
+
+          try:
+              client.open(api, timeout=15).close()
+          except HTTPError as exc:
+              assert exc.code in (401, 403), exc.code
+          else:
+              raise AssertionError("Anonymous access to users API unexpectedly succeeded")
+
+          with client.open(base + "/login/?next=/", timeout=15) as response:
+              assert response.status == 200
+              form = LoginForm()
+              form.feed(response.read().decode("utf-8"))
+          assert form.token, "Login CSRF input missing"
+          data = urlencode({
+              "username": "ci-admin",
+              "password": "ci-admin-only",
+              "csrfmiddlewaretoken": form.token,
+              "next": "/",
+          }).encode()
+          request = Request(base + "/login/?next=/", data=data,
+                            headers={"Referer": base + "/login/?next=/"})
+          with client.open(request, timeout=20) as response:
+              assert response.status == 200
+              assert urlsplit(response.url).path == "/", "Login did not reach admin dashboard"
+          assert any(cookie.name == "sessionid" for cookie in cookies)
+
+          with client.open(Request(api, headers={"Accept": "application/json"}), timeout=15) as response:
+              assert response.status == 200
+              payload = json.load(response)
+          users = payload["results"] if isinstance(payload, dict) else payload
+          assert any(user["username"] == "ci-admin" for user in users)
+          assert all("password" not in user for user in users)
+          print("Anonymous API denied; admin login and authenticated users API succeeded")
+          PY
 
       - name: Capture startup diagnostics on failure
         if: failure()
