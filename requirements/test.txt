@@ -174,8 +174,6 @@ faker==0.9.0
     # via
     #   ralph (pyproject.toml)
     #   factory-boy
-funcsigs==0.4
-    # via ralph (pyproject.toml)
 gnureadline==8.3.3
     # via cmd2
 gprof2dot==2025.4.14
@@ -243,8 +241,6 @@ mdurl==0.1.2
     # via markdown-it-py
 mock==4.0.2
     # via ralph (pyproject.toml:test)
-monotonic==0.6
-    # via ralph (pyproject.toml)
 msgpack==1.2.1
     # via oslo-serialization
 msgpack-python==0.4.7
@@ -554,8 +550,6 @@ traitlets==5.15.1
     #   matplotlib-inline
 typer==0.27.0
     # via coveralls
-typing==3.6.6
-    # via ralph (pyproject.toml)
 typing-extensions==4.16.0
     # via
     #   asgiref
