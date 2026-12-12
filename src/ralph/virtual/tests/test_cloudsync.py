@@ -1,5 +1,7 @@
-from unittest.mock import Mock
+from importlib.metadata import EntryPoint
+from unittest.mock import Mock, patch
 
+from django.test import SimpleTestCase
 from django.urls import reverse
 
 from ralph.api.tests._base import RalphAPITestCase
@@ -78,3 +80,53 @@ class TestCloudSyncRouter(RalphAPITestCase):
 
         self.assertEqual(501, resp.status_code)
         self.assertEqual(b"Specified processor is not available", resp.content)
+
+
+class TestCloudProcessorDiscovery(SimpleTestCase):
+    def test_loads_installed_entry_point_and_caches_registry(self):
+        entry_point = EntryPoint(
+            name="test",
+            value="ralph.virtual.cloudsync:cloud_sync_router",
+            group=cloudsync.ENTRY_POINTS_GROUP,
+        )
+        with (
+            patch.object(cloudsync, "CLOUD_SYNC_DRIVERS", None),
+            patch.object(cloudsync, "entry_points", return_value=[entry_point]) as discover,
+        ):
+            cloudsync.load_processors()
+            self.assertIs(
+                cloudsync.CLOUD_SYNC_DRIVERS["test"], cloudsync.cloud_sync_router
+            )
+            cloudsync.load_processors()
+            discover.assert_called_once_with(group=cloudsync.ENTRY_POINTS_GROUP)
+
+    def test_import_failure_does_not_prevent_loading_other_processors(self):
+        broken = Mock()
+        broken.name = "broken"
+        broken.module = "missing_processor"
+        broken.load.side_effect = ImportError("missing module")
+        valid = Mock()
+        valid.name = "valid"
+
+        with (
+            patch.object(cloudsync, "CLOUD_SYNC_DRIVERS", None),
+            patch.object(cloudsync, "entry_points", return_value=[broken, valid]),
+            self.assertLogs(cloudsync.logger, level="ERROR") as logs,
+        ):
+            cloudsync.load_processors()
+            self.assertEqual(
+                cloudsync.CLOUD_SYNC_DRIVERS, {"valid": valid.load.return_value}
+            )
+
+        self.assertIn("missing_processor", logs.output[0])
+        valid.load.assert_called_once_with()
+
+    def test_empty_registry_is_cached(self):
+        with (
+            patch.object(cloudsync, "CLOUD_SYNC_DRIVERS", None),
+            patch.object(cloudsync, "entry_points", return_value=[]) as discover,
+        ):
+            cloudsync.load_processors()
+            self.assertEqual(cloudsync.CLOUD_SYNC_DRIVERS, {})
+            cloudsync.load_processors()
+            discover.assert_called_once_with(group=cloudsync.ENTRY_POINTS_GROUP)
