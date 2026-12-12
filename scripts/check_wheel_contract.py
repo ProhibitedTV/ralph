@@ -56,7 +56,12 @@ def check_wheel(path: Path) -> None:
         )
         assert "opensource@allegro.pl" in metadata["Author-email"]
         assert "Allegro.pl Sp. z o.o. and Contributors" in metadata["Author-email"]
-        assert metadata["License"] == "Apache Software License v2.0"
+        assert metadata["License-Expression"] == "Apache-2.0"
+        assert "LICENSE" in metadata.get_all("License-File")
+        assert any(name.endswith(".dist-info/licenses/LICENSE") for name in names)
+        assert "ralph/settings/local.py" not in names
+        assert "ralph/cross_validator/settings_local.py" not in names
+        assert "ralph/urls/local.py" not in names
         assert "Programming Language :: Python :: 3.10" in metadata.get_all("Classifier")
         assert "Framework :: Django" in metadata.get_all("Classifier")
         assert "Homepage, http://ralph.allegrogroup.com/" in metadata.get_all("Project-URL")
