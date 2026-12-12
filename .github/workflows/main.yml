@@ -1,5 +1,5 @@
 ---
-name: CI
+name: Ralph locked-stack Ubuntu LTS baseline
 
 on:
   push:
@@ -9,10 +9,11 @@ on:
 jobs:
   ci:
     name: Tests
-    runs-on: ubuntu-22.04
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: ["ubuntu-24.04", "ubuntu-26.04"]
         db-engine: ["ci-psql", "ci-mysql"]
     env:
         MISE_ENV: ${{ matrix.db-engine }}
@@ -55,6 +56,9 @@ jobs:
           --health-timeout 5s
 
     steps:
+      - name: Record Ubuntu runner version
+        run: cat /etc/os-release
+
       - name: Grant test database permissions for MySQL
         if: matrix.db-engine == 'ci-mysql'
         run: |
