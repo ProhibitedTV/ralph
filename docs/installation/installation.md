@@ -12,14 +12,28 @@ Ralph is distributed as Docker images published to Docker Hub:
 
 ## Docker installation — recommended
 
-Install [Docker](https://docs.docker.com/engine/install/) with the compose
-plugin first.
+Install a current version of [Docker Engine](https://docs.docker.com/engine/install/)
+with the Compose plugin first.
 
 ### Create compose configuration
 
 Use [docker/docker-compose.yml](https://github.com/allegro/ralph/blob/ng/docker/docker-compose.yml)
-from the Ralph repository as a starting point and tweak it to your needs
-(passwords, volumes, ports).
+from a Ralph repository checkout as a starting point. Run the commands below
+from the checkout's `docker/` directory so the example's relative build path
+continues to work.
+
+The example contains sample database passwords and publishes ports on the host.
+Before starting a **local evaluation**, update the Compose file:
+
+1. Choose new values for `MYSQL_ROOT_PASSWORD` and `MYSQL_PASSWORD` under `db`.
+   Set `web`'s `DATABASE_PASSWORD` to the same value as `MYSQL_PASSWORD`.
+2. Remove the `ports` entries from `web` and `redis`. They communicate over the
+   Compose network and don't need host ports.
+3. Replace `nginx`'s `"80:80"` mapping with `"127.0.0.1:8080:80"` so the browser
+   can connect from the Docker host without publishing the app on all interfaces.
+
+Check the edited configuration with `docker compose config --quiet` before
+starting it. These settings are for a local evaluation, not a production setup.
 
 ### Initialize the database
 
@@ -34,7 +48,9 @@ prompts for a superuser account.
 
     docker compose up -d
 
-Ralph should now be accessible at ``http://127.0.0.1``.
+Open `http://127.0.0.1:8080` on the Docker host and sign in with the superuser
+account created during initialization. Run `docker compose ps` if the page does
+not load.
 
 ### Upgrades
 
