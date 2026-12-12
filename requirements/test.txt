@@ -460,7 +460,7 @@ ruff==0.16.3
 s3-client==0.1.5
 s3transfer==0.19.3
     # via boto3
-setuptools==65.7.0
+setuptools==81.0.0
     # via
     #   markdown
     #   pbr
