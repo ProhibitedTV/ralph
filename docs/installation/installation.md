@@ -31,22 +31,31 @@ Before starting a **local evaluation**, update the Compose file:
    Compose network and don't need host ports.
 3. Replace `nginx`'s `"80:80"` mapping with `"127.0.0.1:8080:80"` so the browser
    can connect from the Docker host without publishing the app on all interfaces.
+4. Under `web.environment`, set `RALPH_DEFAULT_SUPERUSER_NAME` and
+   `RALPH_DEFAULT_SUPERUSER_PASSWORD` before initialization. Use a unique
+   password, separate from the database passwords. Do not commit these values.
 
 Check the edited configuration with `docker compose config --quiet` before
 starting it. These settings are for a local evaluation, not a production setup.
 
 ### Initialize the database
 
-Run once, on the very first start:
+On a fresh installation, start the supporting services, then initialize Ralph:
 
+    docker compose up -d db redis nginx
     docker compose run --rm web init
 
 This waits for the database, applies migrations, rebuilds the menu and
-prompts for a superuser account.
+creates the configured superuser if it does not already exist. It does not
+prompt for credentials or reset an existing account's password. On a slow first
+boot, if `init` times out waiting for MySQL, check `docker compose logs db`
+and retry once MySQL is ready.
 
 ### Run
 
-    docker compose up -d
+    docker compose up -d web nginx db redis
+
+This starts the core services without building the optional Inkpy PDF worker.
 
 Open `http://127.0.0.1:8080` on the Docker host and sign in with the superuser
 account created during initialization. Run `docker compose ps` if the page does
