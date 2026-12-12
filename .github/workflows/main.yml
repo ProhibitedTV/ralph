@@ -108,3 +108,6 @@ jobs:
           for case in test_sequential_allocations_keep_format_and_independent_counters test_concurrent_allocations_existing_prefix test_concurrent_allocations_new_prefix; do
             grep -E "$case.*[.]\.\. ok" "$RUNNER_TEMP/ralph-hostname-tests.log"
           done
+
+      - name: Test Ralph with coverage
+        run: mise run coverage
