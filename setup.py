@@ -38,23 +38,6 @@ setup(
     include_package_data=True,
     package_dir={"": "src"},
     zip_safe=False,  # because templates are loaded from file path
-    entry_points={
-        "console_scripts": [
-            "ralph = ralph.__main__:prod",
-            "dev_ralph = ralph.__main__:dev",
-            "test_ralph = ralph.__main__:test",
-            "validate_ralph = ralph.cross_validator.__main__:main",
-        ],
-        "back_office.transition_action.email_context": [
-            "default = ralph.back_office.helpers:get_email_context_for_transition"  # noqa
-        ],
-        "account.views.get_asset_list_class": [
-            "default = ralph.accounts.views:get_asset_list_class"  # noqa
-        ],
-        "ralph.cloud_sync_processors": [
-            "noop=ralph.virtual.processors.noop:endpoint",
-        ],
-    },
     classifiers=[
         "Development Status :: 5 - Production/Stable",
         "Framework :: Django",
