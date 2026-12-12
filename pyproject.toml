@@ -104,17 +104,34 @@ dependencies = [
   "tblib>=3.1.0",
   "wrapt==1.10.6"
 ]
-dynamic = [
-  "authors",
-  "classifiers",
-  "description",
-  "keywords",
-  "license",
-  "readme"
+authors = [
+  {name = "Allegro.pl Sp. z o.o. and Contributors", email = "opensource@allegro.pl"}
 ]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Framework :: Django",
+  "Intended Audience :: System Administrators",
+  "Intended Audience :: Information Technology",
+  "License :: OSI Approved :: Apache Software License",
+  "Natural Language :: English",
+  "Operating System :: POSIX",
+  "Operating System :: MacOS :: MacOS X",
+  "Operating System :: Microsoft :: Windows :: Windows NT/2000",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Topic :: Internet :: WWW/HTTP",
+]
+description = "Advanced Asset Management and DCIM system for data center and back office."
+keywords = []
+license = {text = "Apache Software License v2.0"}
+readme = "README.md"
 name = "Ralph"
 requires-python = ">=3.10.0,<3.11"
 version = "3"
+
+[project.urls]
+Homepage = "http://ralph.allegrogroup.com/"
 
 [project.scripts]
 ralph = "ralph.__main__:prod"
