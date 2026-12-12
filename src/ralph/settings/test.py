@@ -47,7 +47,9 @@ INSTALLED_APPS += (
 )
 
 USE_CACHE = False
-PASSWORD_HASHERS = ("django_plainpasswordhasher.PlainPasswordHasher",)
+
+# Use a fast built-in hasher only in the test settings.
+PASSWORD_HASHERS = ("django.contrib.auth.hashers.MD5PasswordHasher",)
 
 ROOT_URLCONF = "ralph.urls.test"
 # specify all url modules to reload during specific tests
