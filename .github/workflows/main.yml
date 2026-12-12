@@ -108,6 +108,25 @@ jobs:
           print("Locked editable install and all Ralph console entry points verified")
           PY
 
+      - name: Verify unique MessagePack provider
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from importlib.metadata import PackageNotFoundError, version
+          import msgpack
+          from oslo_serialization import msgpackutils
+
+          try:
+              version("msgpack-python")
+          except PackageNotFoundError:
+              pass
+          else:
+              raise AssertionError("Obsolete overlapping msgpack-python is installed")
+          assert msgpack.__version__ == version("msgpack")
+          payload = {"text": "Ralph", "binary": b"\x00\xff", "values": [1, None, True]}
+          assert msgpack.unpackb(msgpack.packb(payload, use_bin_type=True), raw=False) == payload
+          assert msgpackutils.loads(msgpackutils.dumps(payload)) == payload
+          PY
+
       - name: Check formatting
         run: mise run checks
 
