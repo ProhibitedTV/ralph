@@ -108,6 +108,110 @@ jobs:
           print("Locked editable install and all Ralph console entry points verified")
           PY
 
+      - name: Verify unique MessagePack provider
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from importlib.metadata import PackageNotFoundError, version
+          import msgpack
+          from oslo_serialization import msgpackutils
+
+          try:
+              version("msgpack-python")
+          except PackageNotFoundError:
+              pass
+          else:
+              raise AssertionError("Obsolete overlapping msgpack-python is installed")
+          assert msgpack.__version__ == version("msgpack")
+          payload = {"text": "Ralph", "binary": b"\x00\xff", "values": [1, None, True]}
+          assert msgpack.unpackb(msgpack.packb(payload, use_bin_type=True), raw=False) == payload
+          assert msgpackutils.loads(msgpackutils.dumps(payload)) == payload
+          PY
+
+      - name: Verify modern table formatting and OpenStack CLI compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import io
+          from argparse import Namespace
+          from importlib.metadata import version
+          from prettytable import PrettyTable
+          from cliff.formatters.table import TableFormatter
+          import glanceclient
+          import novaclient
+
+          assert version("prettytable") == "3.18.0"
+          table = PrettyTable(["Asset", "Status"])
+          table.add_row(["Ralph", "Ready"])
+          assert "Ralph" in table.get_string()
+          assert "Ready" in table.get_string()
+          output = io.StringIO()
+          TableFormatter().emit_list(
+              ["Asset", "Status"], [("Ralph", "Ready")],
+              output, Namespace(max_width=0, fit_width=False, print_empty=False),
+          )
+          assert "Ralph" in output.getvalue()
+          assert "Ready" in output.getvalue()
+          assert glanceclient is not None and novaclient is not None
+          PY
+
+      - name: Verify modern JSON compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from decimal import Decimal
+          from importlib.metadata import version
+          import simplejson
+          import requests
+          from requests.exceptions import JSONDecodeError
+
+          assert version("simplejson") == "4.1.1"
+          payload = {"asset": "Ralph", "amount": Decimal("12.34"), "values": [1, None, True]}
+          assert simplejson.loads(simplejson.dumps(payload), use_decimal=True) == payload
+          response = requests.Response()
+          response.encoding = "utf-8"
+          response._content = b'{"asset":"Ralph","active":true}'
+          assert response.json() == {"asset": "Ralph", "active": True}
+          response._content = b'not JSON'
+          try:
+              response.json()
+          except JSONDecodeError:
+              pass
+          else:
+              raise AssertionError("Malformed JSON was accepted")
+          PY
+
+      - name: Verify modern Wrapt and dependent imports
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import warnings
+          from importlib.metadata import version
+          import wrapt
+          import debtcollector
+          from glanceclient import client
+          from debtcollector import removals
+
+          assert version("wrapt") == "2.3.0"
+
+          @wrapt.decorator
+          def doubled(wrapped, instance, args, kwargs):
+              return 2 * wrapped(*args, **kwargs)
+
+          @doubled
+          def value(x):
+              return x + 1
+
+          assert value(4) == 10
+          assert value.__name__ == "value"
+
+          @removals.remove
+          def legacy():
+              return "Ralph"
+
+          with warnings.catch_warnings(record=True) as caught:
+              warnings.simplefilter("always")
+              assert legacy() == "Ralph"
+          assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+          assert debtcollector is not None and client is not None
+          PY
+
       - name: Check formatting
         run: mise run checks
 

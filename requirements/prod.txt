@@ -185,8 +185,6 @@ mdurl==0.1.2
     # via markdown-it-py
 msgpack==1.2.1
     # via oslo-serialization
-msgpack-python==0.4.7
-    # via ralph (pyproject.toml)
 mysqlclient==2.3.2
     # via ralph (pyproject.toml)
 netaddr==0.10.1
@@ -267,7 +265,7 @@ pillow==11.3.0
     # via ralph (pyproject.toml)
 platformdirs==4.11.0
     # via python-ironicclient
-prettytable==1.0.1
+prettytable==3.18.0
     # via
     #   ralph (pyproject.toml)
     #   cliff
@@ -391,8 +389,7 @@ setuptools==65.7.0
     #   django-money
     #   markdown
     #   pbr
-    #   prettytable
-simplejson==3.8.2
+simplejson==4.1.1
     # via ralph (pyproject.toml)
 six==1.16.0
     # via
@@ -459,7 +456,7 @@ wcwidth==0.8.2
     # via
     #   cmd2
     #   prettytable
-wrapt==1.10.6
+wrapt==2.3.0
     # via
     #   ralph (pyproject.toml)
     #   debtcollector
