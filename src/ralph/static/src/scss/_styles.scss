@@ -50,6 +50,24 @@ ul.reset {
     margin-bottom: 10px;
 }
 
+// Django 5.2 renders the brand as a div, outside Foundation's heading selectors.
+.top-bar .name > div#site-name {
+    font-size: $topbar-title-font-size;
+    line-height: $topbar-height;
+    margin: 0;
+
+    > a {
+        display: block;
+        font-weight: $topbar-title-weight;
+        padding: 0 $topbar-link-padding;
+        width: 75%;
+
+        @media #{$topbar-media-query} {
+            width: auto;
+        }
+    }
+}
+
 #site-name > a {
     color: #fff;
     text-shadow: 0 0 5px rgba(255, 255, 255, .6);
