@@ -1,0 +1,48 @@
+name: Setuptools runtime upgrade probe
+
+on:
+  push:
+    branches: [qa/setuptools-runtime-upgrade]
+  pull_request:
+    branches: [modernization/locked-requirements-generator]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install native dependency headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libmysqlclient-dev libldap2-dev libsasl2-dev libssl-dev
+      - name: Install uv
+        run: |
+          curl https://mise.run | sh
+          echo "$HOME/.local/share/mise/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
+      - name: Resolve and test upgrade without changing source
+        run: |
+          mise install uv
+          mise exec -- bash -eu -o pipefail -c '
+            stage=$(mktemp -d)
+            trap "rm -rf \"$stage\"" EXIT
+            git archive HEAD | tar -x -C "$stage"
+            cp uv.lock "$RUNNER_TEMP/previous.lock"
+            cd "$stage"
+            unset VIRTUAL_ENV UV_PROJECT_ENVIRONMENT
+            uv run --no-project --python 3.10 python scripts/probe_setuptools_upgrade.py
+            diff -u "$RUNNER_TEMP/previous.lock" uv.lock || test "$?" = 1
+            for group in dev docs test prod; do
+              echo "BEGIN_LOCKED_EXPORT:$group"
+              cat "requirements/$group.txt"
+              echo "END_LOCKED_EXPORT:$group"
+            done
+          '
+          git diff --exit-code -- pyproject.toml uv.lock requirements
