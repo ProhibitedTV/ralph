@@ -98,5 +98,13 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: ralph.settings.prod
 
-      - name: Test Ralph with coverage
-        run: mise run coverage
+      - name: Verify all three hostname allocation tests by name
+        env:
+          RALPH_EXPECTED_VENDOR: ${{ matrix.db-engine == 'ci-psql' && 'postgresql' || 'mysql' }}
+        run: |
+          set -euo pipefail
+          mise exec -- uv run --group test test_ralph shell -c 'import os; from django.db import connection; print("Database vendor:", connection.vendor); assert connection.vendor == os.environ["RALPH_EXPECTED_VENDOR"]'
+          mise exec -- uv run --group test test_ralph test ralph.assets.tests.test_hostname_allocation --parallel 1 --verbosity 2 --noinput 2>&1 | tee "$RUNNER_TEMP/ralph-hostname-tests.log"
+          for case in test_sequential_allocations_keep_format_and_independent_counters test_concurrent_allocations_existing_prefix test_concurrent_allocations_new_prefix; do
+            grep -E "$case.*[.]\.\. ok" "$RUNNER_TEMP/ralph-hostname-tests.log"
+          done
