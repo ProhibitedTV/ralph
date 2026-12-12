@@ -19,7 +19,8 @@ def _test_redis_conn():
 
 
 def _test_db_conn():
-    connections["default"].cursor()
+    with connections["default"].cursor() as cursor:
+        cursor.execute("SELECT 1")
 
 
 def _perform_all_health_checks():
