@@ -136,8 +136,6 @@ faker==0.9.0
     # via
     #   ralph (pyproject.toml)
     #   factory-boy
-funcsigs==0.4
-    # via ralph (pyproject.toml)
 gnureadline==8.3.3
     # via cmd2
 gunicorn==23.0.0
@@ -185,8 +183,6 @@ markdown-it-py==4.2.0
     # via rich
 mdurl==0.1.2
     # via markdown-it-py
-monotonic==0.6
-    # via ralph (pyproject.toml)
 msgpack==1.2.1
     # via oslo-serialization
 msgpack-python==0.4.7
@@ -430,8 +426,6 @@ tblib==3.2.2
     # via ralph (pyproject.toml)
 text-unidecode==1.2
     # via faker
-typing==3.6.6
-    # via ralph (pyproject.toml)
 typing-extensions==4.16.0
     # via
     #   asgiref
