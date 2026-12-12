@@ -2,9 +2,7 @@ name: Locked requirements export audit
 
 on:
   push:
-    branches: [qa/locked-requirements-audit]
   pull_request:
-    branches: [integration/verified-runtime-dependencies]
   workflow_dispatch:
 
 permissions:
@@ -29,3 +27,11 @@ jobs:
           mise exec -- uv lock --check
           mise exec -- uv run --no-project --python 3.10 python scripts/audit_locked_requirements.py --out-dir "$RUNNER_TEMP/locked-exports"
           git diff --exit-code -- pyproject.toml uv.lock requirements
+
+      - name: Verify reproducible locked requirement generation
+        run: |
+          mise exec -- uv run --no-project --python 3.10 python scripts/export_locked_requirements.py --out-dir "$RUNNER_TEMP/export-first"
+          mise exec -- uv run --no-project --python 3.10 python scripts/export_locked_requirements.py --out-dir "$RUNNER_TEMP/export-second"
+          diff -r "$RUNNER_TEMP/export-first" "$RUNNER_TEMP/export-second"
+          git diff --exit-code -- pyproject.toml uv.lock requirements
+          diff -r requirements "$RUNNER_TEMP/export-first"

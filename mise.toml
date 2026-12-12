@@ -108,13 +108,8 @@ run = "uv run ralph rqworker --worker-class=ralph.lib.external_services.worker.R
 description = "Run the RQ worker"
 
 [tasks.requirements]
-run = [
-  "uv pip compile pyproject.toml --group dev --group docs --group test --group prod -o requirements/dev.txt",
-  "uv pip compile pyproject.toml --group docs -o requirements/docs.txt",
-  "uv pip compile pyproject.toml --group dev --group test -o requirements/test.txt",
-  "uv pip compile pyproject.toml --group prod -o requirements/prod.txt",
-]
-description = "Compile requirements"
+run = "uv run --no-project --python 3.10 python scripts/export_locked_requirements.py"
+description = "Export requirements from the authoritative uv.lock"
 
 [tasks.build-docker-image]
 run = """
