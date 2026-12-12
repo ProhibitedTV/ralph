@@ -746,15 +746,6 @@ wheels = [
 ]
 
 [[package]]
-name = "funcsigs"
-version = "0.4"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/87/5e/44bc85c41e5b33b6bf1fcb2f6ccbc4ee74337af079438d2a28c5c45137e1/funcsigs-0.4.tar.gz", hash = "sha256:d83ce6df0b0ea6618700fe1db353526391a8a3ada1b7aba52fed7a61da772033", size = 25697, upload-time = "2013-12-20T11:11:39.338Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/9f/025d4c92c6a1a94313cdf0813cd76f5700f8e5434fa15165090a6446ae22/funcsigs-0.4-py2.py3-none-any.whl", hash = "sha256:ff5ad9e2f8d9e5d1e8bbfbcf47722ab527cf0d51caeeed9da6d0f40799383fde", size = 14516, upload-time = "2013-12-20T11:11:42.209Z" },
-]
-
-[[package]]
 name = "ghp-import"
 version = "2.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1146,12 +1137,6 @@ sdist = { url = "https://files.pythonhosted.org/packages/2e/35/594f501b2a0fb3732
 wheels = [
     { url = "https://files.pythonhosted.org/packages/cd/74/d72daf8dff5b6566db857cfd088907bb0355f5dd2914c4b3ef065c790735/mock-4.0.2-py3-none-any.whl", hash = "sha256:3f9b2c0196c60d21838f307f5825a7b86b678cedc58ab9e50a8988187b4d81e0", size = 28694, upload-time = "2020-03-11T17:28:56.417Z" },
 ]
-
-[[package]]
-name = "monotonic"
-version = "0.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/71/be/df50d24c036ff1f316f835db207c1934250f1b82b53d4ea1a14068052293/monotonic-0.6.tar.gz", hash = "sha256:2bc780a16024427cb4bfbfff77ed328484cf6937a787cc50055b83b13b653e74", size = 7044, upload-time = "2016-01-24T11:50:07.149Z" }
 
 [[package]]
 name = "msgpack"
@@ -1968,12 +1953,10 @@ dependencies = [
     { name = "drf-nested-routers" },
     { name = "factory-boy" },
     { name = "faker" },
-    { name = "funcsigs" },
     { name = "hiredis" },
     { name = "iso8601" },
     { name = "keystoneauth1" },
     { name = "markdown" },
-    { name = "monotonic" },
     { name = "msgpack-python" },
     { name = "mysqlclient" },
     { name = "netaddr" },
@@ -2010,7 +1993,6 @@ dependencies = [
     { name = "statsd" },
     { name = "stevedore" },
     { name = "tblib" },
-    { name = "typing" },
     { name = "unidecode" },
     { name = "wrapt" },
 ]
@@ -2074,12 +2056,10 @@ requires-dist = [
     { name = "drf-nested-routers", specifier = "==0.92.5" },
     { name = "factory-boy", specifier = "==3.2.1" },
     { name = "faker", specifier = "==0.9.0" },
-    { name = "funcsigs", specifier = "==0.4" },
     { name = "hiredis", specifier = "==3.2.1" },
     { name = "iso8601", specifier = "==0.1.11" },
     { name = "keystoneauth1" },
     { name = "markdown", specifier = "==3.2.1" },
-    { name = "monotonic", specifier = "==0.6" },
     { name = "msgpack-python", specifier = "==0.4.7" },
     { name = "mysqlclient", specifier = ">=2.2.1,<3" },
     { name = "netaddr", specifier = "==0.10.1" },
@@ -2116,7 +2096,6 @@ requires-dist = [
     { name = "statsd", specifier = "<4.0.0" },
     { name = "stevedore" },
     { name = "tblib", specifier = ">=3.1.0" },
-    { name = "typing", specifier = "==3.6.6" },
     { name = "unidecode", specifier = "==0.4.18" },
     { name = "wrapt", specifier = "==1.10.6" },
 ]
@@ -2644,15 +2623,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ae/40/4a3db7990d1f62a53182aa96eaef57aeb2886a27f90a195bc66713565d31/typer-0.27.1.tar.gz", hash = "sha256:a79bef8469a79c45498e7b814ecf8d603cc7644e9acbd9e19cac0334240b18df", size = 203994, upload-time = "2026-08-03T14:41:03.438Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/43/89/9518bc0c3929bee36b3a4a8e3daddd6e03f92f9961c66d4983b837160543/typer-0.27.1-py3-none-any.whl", hash = "sha256:53150287edd11baeb4e4722c8e394fcdf8181c0ae89485cba8d25c778d5edd56", size = 122874, upload-time = "2026-08-03T14:41:04.391Z" },
-]
-
-[[package]]
-name = "typing"
-version = "3.6.6"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/bf/9b/2bf84e841575b633d8d91ad923e198a415e3901f228715524689495b4317/typing-3.6.6.tar.gz", hash = "sha256:4027c5f6127a6267a435201981ba156de91ad0d1d98e9ddc2aa173453453492d", size = 71799, upload-time = "2018-08-26T18:46:08.429Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/4a/bd/eee1157fc2d8514970b345d69cb9975dcd1e42cd7e61146ed841f6e68309/typing-3.6.6-py3-none-any.whl", hash = "sha256:57dcf675a99b74d64dacf6fba08fb17cf7e3d5fdff53d4a30ea2a5e7e52543d4", size = 25727, upload-time = "2018-08-26T18:46:06.784Z" },
 ]
 
 [[package]]
