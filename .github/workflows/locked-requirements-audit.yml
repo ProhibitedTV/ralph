@@ -1,0 +1,31 @@
+name: Locked requirements export audit
+
+on:
+  push:
+    branches: [qa/locked-requirements-audit]
+  pull_request:
+    branches: [integration/verified-runtime-dependencies]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Install uv
+        run: |
+          curl https://mise.run | sh
+          echo "$HOME/.local/share/mise/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
+      - name: Generate and compare all four locked exports
+        run: |
+          mise install uv
+          mise exec -- uv lock --check
+          mise exec -- uv run --no-project --python 3.10 python scripts/audit_locked_requirements.py --out-dir "$RUNNER_TEMP/locked-exports"
+          git diff --exit-code -- pyproject.toml uv.lock requirements
