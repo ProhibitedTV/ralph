@@ -108,6 +108,32 @@ jobs:
           print("Locked editable install and all Ralph console entry points verified")
           PY
 
+      - name: Verify modern table formatting and OpenStack CLI compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import io
+          from argparse import Namespace
+          from importlib.metadata import version
+          from prettytable import PrettyTable
+          from cliff.formatters.table import TableFormatter
+          import glanceclient
+          import novaclient
+
+          assert version("prettytable") == "3.18.0"
+          table = PrettyTable(["Asset", "Status"])
+          table.add_row(["Ralph", "Ready"])
+          assert "Ralph" in table.get_string()
+          assert "Ready" in table.get_string()
+          output = io.StringIO()
+          TableFormatter().emit_list(
+              ["Asset", "Status"], [("Ralph", "Ready")],
+              output, Namespace(max_width=0, fit_width=False, print_empty=False),
+          )
+          assert "Ralph" in output.getvalue()
+          assert "Ready" in output.getvalue()
+          assert glanceclient is not None and novaclient is not None
+          PY
+
       - name: Check formatting
         run: mise run checks
 

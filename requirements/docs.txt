@@ -306,7 +306,7 @@ platformdirs==4.11.0
     # via
     #   mkdocs
     #   python-ironicclient
-prettytable==1.0.1
+prettytable==3.18.0
     # via
     #   ralph (pyproject.toml)
     #   cliff
@@ -443,7 +443,6 @@ setuptools==65.7.0
     #   django-money
     #   markdown
     #   pbr
-    #   prettytable
 simplejson==3.8.2
     # via ralph (pyproject.toml)
 six==1.16.0

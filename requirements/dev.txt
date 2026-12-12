@@ -373,7 +373,7 @@ polars==1.43.0
     # via ralph (pyproject.toml:dev)
 polars-runtime-32==1.43.0
     # via polars
-prettytable==1.0.1
+prettytable==3.18.0
     # via
     #   ralph (pyproject.toml)
     #   cliff
@@ -527,7 +527,6 @@ setuptools==65.7.0
     #   django-money
     #   markdown
     #   pbr
-    #   prettytable
 shellingham==1.5.4
     # via typer
 simplejson==3.8.2
