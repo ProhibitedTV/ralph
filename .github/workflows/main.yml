@@ -108,6 +108,40 @@ jobs:
           print("Locked editable install and all Ralph console entry points verified")
           PY
 
+      - name: Verify modern Wrapt and dependent imports
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import warnings
+          from importlib.metadata import version
+          import wrapt
+          import debtcollector
+          from glanceclient import client
+          from debtcollector import removals
+
+          assert version("wrapt") == "2.3.0"
+
+          @wrapt.decorator
+          def doubled(wrapped, instance, args, kwargs):
+              return 2 * wrapped(*args, **kwargs)
+
+          @doubled
+          def value(x):
+              return x + 1
+
+          assert value(4) == 10
+          assert value.__name__ == "value"
+
+          @removals.remove
+          def legacy():
+              return "Ralph"
+
+          with warnings.catch_warnings(record=True) as caught:
+              warnings.simplefilter("always")
+              assert legacy() == "Ralph"
+          assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+          assert debtcollector is not None and client is not None
+          PY
+
       - name: Check formatting
         run: mise run checks
 
