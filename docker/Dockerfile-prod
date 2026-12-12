@@ -19,7 +19,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && \
     apt-get -y install --no-install-recommends \
-    build-essential python3.10-dev ca-certificates \
+    build-essential pkg-config python3.10-dev ca-certificates \
     libmysqlclient-dev libldap2-dev libsasl2-dev libssl-dev libffi-dev && \
     rm -rf /var/lib/apt/lists/*
 

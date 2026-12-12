@@ -70,7 +70,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update
-          sudo apt-get -y --no-install-recommends install libldap2-dev libsasl2-dev libssl-dev
+          sudo apt-get -y --no-install-recommends install pkg-config libmysqlclient-dev libldap2-dev libsasl2-dev libssl-dev
 
       - name: Install and configure Mise
         run: |

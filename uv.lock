@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = "==3.10.*"
 
 [[package]]
@@ -385,16 +385,16 @@ wheels = [
 
 [[package]]
 name = "django"
-version = "4.2.30"
+version = "5.2.20"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "asgiref" },
     { name = "sqlparse" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/11/b5/f1a53dc68da6429d6e0345bb848161e2381a2e9f02700148911e8582c2b3/django-4.2.30.tar.gz", hash = "sha256:4ebc7a434e3819db6cf4b399fb5b3f536310a30e8486f08b66886840be84b37c", size = 10468707, upload-time = "2026-04-07T14:05:45.57Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/8d/6acf296dc3bbc421d0f6b763aea6921083ae531e1c9a2b6840c1c8f3ce21/django-5.2.20.tar.gz", hash = "sha256:37a2895b4039ad388ffc8fb62603aba497b0c2fe884eb40ead3e8ad7a3ccad57", size = 10975285, upload-time = "2026-12-02T12:55:10.943Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/39/b7/a7c96f239cf91313a6589233fed55111c7063b26683b226802732c455dbc/django-4.2.30-py3-none-any.whl", hash = "sha256:4d07aaf1c62f9984842b67c2874ebbf7056a17be253860299b93ae1881faad65", size = 7997231, upload-time = "2026-04-07T14:05:38.241Z" },
+    { url = "https://files.pythonhosted.org/packages/57/23/f91e3911198229e639be6984c690dba7aef21c05f72390ebc5d517c01f8b/django-5.2.20-py3-none-any.whl", hash = "sha256:3b06f7a4843dea6bc14e33daf2044a40dc6df8c2105765ea03a29c64b61be0e0", size = 8320051, upload-time = "2026-12-02T12:55:05.219Z" },
 ]
 
 [[package]]
@@ -1190,9 +1190,13 @@ sdist = { url = "https://files.pythonhosted.org/packages/a3/fb/bcf568236ade99903
 
 [[package]]
 name = "mysqlclient"
-version = "2.0.3"
+version = "2.3.2"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3c/df/59cd2fa5e48d0804d213bdcb1acb4d08c403b61c7ff7ed4dd4a6a2deb3f7/mysqlclient-2.0.3.tar.gz", hash = "sha256:f6ebea7c008f155baeefe16c56cd3ee6239f7a5a9ae42396c2f1860f08a7c432", size = 88886, upload-time = "2021-01-01T13:11:39.006Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/68/f3/386809ab30cfbb44a8f87f9341dae5f703090761953e06a7308b7150310e/mysqlclient-2.3.2.tar.gz", hash = "sha256:d8921cc2e8aa0e7f7c1c0b69b17e3a6f370dae235c7e7716938959dac84de4eb", size = 104570, upload-time = "2026-11-18T10:16:02.218Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6f/9d/9185b7debd391ba4efabb1bda6a8b9011ff538dd8f129a10e2d7a26670fe/mysqlclient-2.3.2-cp310-cp310-win_amd64.whl", hash = "sha256:460aa90161897396d2eb8ddf184c4142b193730d6766ce00b86d786f0ecc66fa", size = 217904, upload-time = "2026-11-18T10:15:41.917Z" },
+    { url = "https://files.pythonhosted.org/packages/07/35/a4cc27d95b42d5fdcb9e43f3c37a17b4417e0ad80b21a3d2b178ab05dcf0/mysqlclient-2.3.2-cp310-cp310-win_arm64.whl", hash = "sha256:e17c53c2b6e70554e68c1172a7e1afa19c235422c640502b81ba536ce98d0b4d", size = 212272, upload-time = "2026-11-18T10:15:43.487Z" },
+]
 
 [[package]]
 name = "netaddr"
@@ -1948,6 +1952,7 @@ wheels = [
 name = "ralph"
 version = "3"
 source = { editable = "." }
+default-groups = ["dev", "prod", "test"]
 dependencies = [
     { name = "babel" },
     { name = "boto3" },
@@ -2060,7 +2065,7 @@ requires-dist = [
     { name = "boto3", specifier = "~=1.43" },
     { name = "cmd2", specifier = "==2.7.0" },
     { name = "debtcollector", specifier = "==1.3.0" },
-    { name = "django", specifier = "~=4.2.0" },
+    { name = "django", specifier = "~=5.2.0" },
     { name = "django-auth-ldap", specifier = "~=2.0" },
     { name = "django-cryptography-django5" },
     { name = "django-extensions", specifier = "==3.1.5" },
@@ -2088,7 +2093,7 @@ requires-dist = [
     { name = "markdown", specifier = "==3.2.1" },
     { name = "monotonic", specifier = "==0.6" },
     { name = "msgpack-python", specifier = "==0.4.7" },
-    { name = "mysqlclient", specifier = "~=2.0.1" },
+    { name = "mysqlclient", specifier = ">=2.2.1,<3" },
     { name = "netaddr", specifier = "==0.10.1" },
     { name = "netifaces" },
     { name = "odfpy", specifier = ">=1.4.1" },
