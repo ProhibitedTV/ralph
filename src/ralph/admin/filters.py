@@ -93,7 +93,12 @@ class BaseCustomFilter(FieldListFilter):
         query string for this filter, if any. If the value wasn't provided then
         returns None.
         """
-        return self.used_parameters.get(self.field_path, None)
+        value = self.used_parameters.get(self.field_path)
+        # Ralph filter controls submit one value (CSV for multi-selects).
+        # Django 5 preserves repeated query parameters as a list.
+        if isinstance(value, list):
+            return value[-1] if value else None
+        return value
 
     def has_output(self):
         return True

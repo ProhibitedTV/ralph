@@ -77,16 +77,12 @@ class ChoiceFieldWithOtherOption(forms.ChoiceField):
         self.other_option_label = other_option_label or self.other_option_label
         self.other_field = other_field or self.other_field
 
-    def _get_choices(self):
-        return super()._get_choices()
-
-    def _set_choices(self, value):
+    @forms.ChoiceField.choices.setter
+    def choices(self, value):
         value = list(value)
         if self.auto_other_choice:
             value += [(OTHER, self.other_option_label)]
-        self._choices = self.widget.choices = value
-
-    choices = property(_get_choices, _set_choices)
+        forms.ChoiceField.choices.fset(self, value)
 
     def _validate_other(self, value):
         return self.other_field.clean(value)

@@ -61,13 +61,14 @@ def _generate_transition_history(
 ):
     """Return history object (without saving it) based on parameters."""
     field_value = getattr(instance, field, None)
+    choice_class = instance._meta.get_field(field).choice_class
     try:
-        target = instance._meta.get_field(field).choices.from_id(int(transition.target)).name
+        target = choice_class.from_id(int(transition.target)).name
     except ValueError:
         target = None
 
     try:
-        source = instance._meta.get_field(field).choices.from_id(int(field_value)).name
+        source = choice_class.from_id(int(field_value)).name
     except ValueError:
         source = None
 

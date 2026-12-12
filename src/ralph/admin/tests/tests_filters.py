@@ -179,7 +179,7 @@ class AdminFiltersTestCase(TestCase):
     def test_tags_filter(self):
         tags_filter = TagsListFilter(
             request=None,
-            params={"tags": "tag1 & tag2"},
+            params={"tags": ["tag1 & tag2"]},
             model=DataCenterAsset,
             model_admin=DataCenterAssetAdmin,
         )
@@ -189,7 +189,7 @@ class AdminFiltersTestCase(TestCase):
 
         tags_filter = TagsListFilter(
             request=None,
-            params={"tags": "tag1"},
+            params={"tags": ["tag1"]},
             model=DataCenterAsset,
             model_admin=DataCenterAssetAdmin,
         )

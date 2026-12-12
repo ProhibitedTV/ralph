@@ -514,16 +514,15 @@ wheels = [
 
 [[package]]
 name = "django-money"
-version = "3.4.1"
+version = "3.6.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
     { name = "py-moneyed" },
-    { name = "setuptools" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/fb/62/0996d62826c714f023a36f6ac477cdf07e336a89c73f6410a843159c11a1/django-money-3.4.1.tar.gz", hash = "sha256:aef49da4ae3ff27791d03204062f4a294bdb5dd8554dcd398866c46c54461486", size = 42017, upload-time = "2023-11-30T19:38:10.034Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a5/25/f8da02d67f28a4e023c936597bfc613f7623b26f03488e12b5bac4deb41a/django_money-3.6.2.tar.gz", hash = "sha256:03e0d6c320525058fc5017747344819e86e2cf3a12d564931c29fdd59008178f", size = 45883, upload-time = "2026-10-14T20:04:39.491Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/04/68/632ae0dd4343bd569441233a187b5c4fecd2e263cae8faa0e07539d24db2/django_money-3.4.1-py3-none-any.whl", hash = "sha256:0c15c957c4c1571c7492675608c2ce54d1d446bce9957d042669acca14b732c9", size = 35405, upload-time = "2023-11-30T19:38:07.769Z" },
+    { url = "https://files.pythonhosted.org/packages/68/aa/e686be39c9ac3b02f66dff85ed6b80c8f147975cb12abfe04cada232e17e/django_money-3.6.2-py3-none-any.whl", hash = "sha256:b62c7bd489e3b6072cd2d9226676aa7ea1d7b08d10ccfa2a63eee607df1ae618", size = 38234, upload-time = "2026-10-14T20:04:37.947Z" },
 ]
 
 [[package]]
@@ -2071,7 +2070,7 @@ requires-dist = [
     { name = "django-extensions", specifier = "==3.1.5" },
     { name = "django-filter", specifier = "==25.1" },
     { name = "django-import-export", specifier = "==4.0.2" },
-    { name = "django-money", specifier = "==3.4.1" },
+    { name = "django-money", specifier = "==3.6.2" },
     { name = "django-mptt", specifier = "==0.18.0" },
     { name = "django-prometheus", specifier = "==2.2.0" },
     { name = "django-redis", specifier = "==5.0.0" },

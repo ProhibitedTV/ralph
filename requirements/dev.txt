@@ -130,7 +130,7 @@ django-import-export==4.0.2
     # via ralph (pyproject.toml)
 django-js-asset==4.0.1
     # via django-mptt
-django-money==3.4.1
+django-money==3.6.2
     # via ralph (pyproject.toml)
 django-mptt==0.18.0
     # via ralph (pyproject.toml)

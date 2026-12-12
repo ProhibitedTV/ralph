@@ -23,7 +23,7 @@ def choice_str(obj, field_name):
     field = obj._meta.get_field(field_name)
     value = getattr(obj, field_name)
     try:
-        return field.choices.desc_from_id(value)
+        return field.choice_class.desc_from_id(value)
     except (AttributeError, ValueError):
         return value
 

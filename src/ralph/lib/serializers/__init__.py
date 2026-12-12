@@ -2,6 +2,7 @@
 import json
 import sys
 
+from django.apps import apps
 from django.core.serializers.base import DeserializationError
 from django.core.serializers.json import Serializer as JSONSerializer
 from djmoney.models.fields import MoneyField
@@ -28,7 +29,6 @@ def Deserializer(stream_or_string, **options):  # noqa
     # to work in circumstances described above.
 
     from django.core.serializers.python import Deserializer as PythonDeserializer
-    from django.core.serializers.python import _get_model
 
     ignore = options.pop("ignorenonexistent", False)
 
@@ -39,12 +39,13 @@ def Deserializer(stream_or_string, **options):  # noqa
     try:
         for obj in json.loads(stream_or_string):
             try:
-                Model = _get_model(obj["model"])
-            except DeserializationError:
+                Model = apps.get_model(obj["model"])
+            except (LookupError, ValueError) as exc:
                 if ignore:
                     continue
-                else:
-                    raise
+                raise DeserializationError(
+                    f"Invalid model identifier: {obj['model']!r}"
+                ) from exc
             money_fields = {}
             fields = {}
             field_names = {field.name for field in Model._meta.get_fields()}

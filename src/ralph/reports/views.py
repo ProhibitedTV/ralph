@@ -224,7 +224,7 @@ class CategoryModelStatusReport(ReportWithoutAllModeDetail, ReportDetail):
             .order_by("model__category__name")
         )
         # get status class dynamically for BO/DC Asset
-        status_class = model._meta.get_field("status").choices.__class__
+        status_class = model._meta.get_field("status").choice_class
         for item in queryset:
             parent = item["model__category__name"] or "Without category"
             name = item["model__name"]
@@ -293,7 +293,7 @@ class StatusModelReport(ReportWithoutAllModeDetail, ReportDetail):
             "model__name",
         ).annotate(num=Count("model"))
         # get status class dynamically for BO/DC Asset
-        status_class = model._meta.get_field("status").choices.__class__
+        status_class = model._meta.get_field("status").choice_class
         for item in queryset:
             self.report.add(
                 name=item["model__name"],
