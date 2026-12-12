@@ -30,7 +30,6 @@ test = [
   "coverage",
   "coveralls",
   "ddt",
-  "django-plainpasswordhasher",
   "mock==4.0.2",
   "sphinx"
 ]

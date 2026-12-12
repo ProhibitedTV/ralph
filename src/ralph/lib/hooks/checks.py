@@ -1,6 +1,6 @@
 import enum
+from importlib.metadata import entry_points
 
-import pkg_resources
 from django.conf import settings
 from django.core.checks import Error
 
@@ -40,7 +40,7 @@ def check_configuration(**kwargs):
         variants = []
         found = False
         ep = None
-        for ep in pkg_resources.iter_entry_points(key):
+        for ep in entry_points(group=key):
             variants.append(ep.name)
             try:
                 ep.load()
