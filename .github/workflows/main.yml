@@ -82,6 +82,9 @@ jobs:
         run: |
           mise install uv ruff
 
+      - name: Verify locked dependency metadata
+        run: mise exec -- uv lock --check
+
       - name: Check formatting
         run: mise run checks
 

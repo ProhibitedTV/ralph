@@ -103,7 +103,6 @@ django==5.2.20
     #   django-import-export
     #   django-js-asset
     #   django-money
-    #   django-plainpasswordhasher
     #   django-redis
     #   django-reversion
     #   django-rq
@@ -134,8 +133,6 @@ django-money==3.6.2
     # via ralph (pyproject.toml)
 django-mptt==0.18.0
     # via ralph (pyproject.toml)
-django-plainpasswordhasher==0.3
-    # via ralph (pyproject.toml:test)
 django-prometheus==2.2.0
     # via ralph (pyproject.toml)
 django-redis==5.0.0
@@ -532,7 +529,6 @@ setuptools==65.7.0
     # via
     #   ralph (pyproject.toml)
     #   django-money
-    #   django-plainpasswordhasher
     #   markdown
     #   pbr
     #   prettytable
