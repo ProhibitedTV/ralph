@@ -1,6 +1,10 @@
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
-from build_release_wheel import release_version, versioned_project
+from build_release_wheel import build, release_version, versioned_project
 
 
 class ReleaseWheelTests(unittest.TestCase):
@@ -28,3 +32,29 @@ class ReleaseWheelTests(unittest.TestCase):
     def test_unexpected_project_version_is_rejected(self):
         with self.assertRaises(ValueError):
             versioned_project('[project]\nversion = "4"\n', "20260101.1")
+
+    def test_build_uses_invoking_interpreter_and_preserves_source(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("src", "requirements", "scripts"):
+                (root / name).mkdir()
+            project = root / "pyproject.toml"
+            source = '[project]\nname = "Ralph"\nversion = "3"\n'
+            project.write_text(source)
+            output = root / "wheel"
+
+            def inspect_build(command, *, cwd, env, check):
+                self.assertEqual(command, [
+                    "uv", "build", "--wheel", "--python", sys.executable,
+                    "--out-dir", str(output.resolve()),
+                ])
+                self.assertEqual(env["RALPH_VERSION"], "3.0.0")
+                self.assertTrue(check)
+                self.assertIn('version = "3.0.0"', (cwd / "pyproject.toml").read_text())
+
+            with patch("build_release_wheel.ROOT", root), patch(
+                "build_release_wheel.subprocess.run", side_effect=inspect_build
+            ) as runner:
+                build("3.0.0", output)
+                runner.assert_called_once()
+            self.assertEqual(project.read_text(), source)

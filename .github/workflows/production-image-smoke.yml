@@ -2,9 +2,9 @@ name: Production image smoke test
 
 on:
   push:
-    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend, integration/uv-build-versioned-runtime, integration/verified-runtime-dependencies, integration/debtcollector-locked-runtime, modernization/setuptools-81]
+    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend, integration/uv-build-versioned-runtime, integration/verified-runtime-dependencies, integration/debtcollector-locked-runtime, modernization/setuptools-81, modernization/interpreter-aware-release-wheel]
   pull_request:
-    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, integration/django52-validated-cleanups, modernization/uv-build-backend, integration/uv-build-versioned-runtime, modernization/locked-requirements-generator, integration/debtcollector-locked-runtime]
+    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, integration/django52-validated-cleanups, modernization/uv-build-backend, integration/uv-build-versioned-runtime, modernization/locked-requirements-generator, integration/debtcollector-locked-runtime, modernization/setuptools-81]
   workflow_dispatch:
 
 permissions:
