@@ -1,0 +1,37 @@
+name: Wheel packaging contract
+
+on:
+  push:
+    branches: [qa/django52-wheel-contract]
+  pull_request:
+    branches: [integration/django52-runtime-backports]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheel-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      RALPH_VERSION: "20260101.1"
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install uv with Mise
+        run: |
+          curl https://mise.run | sh
+          echo "$HOME/.local/share/mise/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/share/mise/shims" >> "$GITHUB_PATH"
+
+      - name: Build wheel without publishing
+        run: |
+          mise install uv
+          mise exec -- uv build --wheel --python 3.10 --out-dir "$RUNNER_TEMP/ralph-wheel"
+
+      - name: Inspect package contract
+        run: python3 scripts/check_wheel_contract.py "$RUNNER_TEMP"/ralph-wheel/*.whl
