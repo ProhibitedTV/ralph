@@ -21,7 +21,7 @@ ERRORS = {
     ),
     Codes.EMPTY_ENTRY_POINT: lambda key: Error(
         'Entry point "{}" is not defined in any installed package!'.format(key),  # noqa
-        hint="Add entry point to setup.py and add default value to them.",
+        hint="Declare an entry point in the package metadata and configure a default.",
         id="hooks.E002",
     ),
     Codes.INVALID_ENV_VAR: lambda key, active_variant, variants: Error(
