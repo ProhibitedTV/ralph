@@ -177,7 +177,7 @@ def create_generic_related_manager_with_inheritance(superclass, rel):  # noqa: C
     Differences:
     * overwrite `get_queryset` to properly handle fetching custom fields for
     single object
-    * overwrite `get_prefetch_queryset` to properly prefetch custom fields
+    * overwrite `get_prefetch_querysets` to properly prefetch custom fields
     with inheritance  of more than one instance
     """
     # get Django's GenericRelatedObject manager first
@@ -232,7 +232,7 @@ def create_generic_related_manager_with_inheritance(superclass, rel):  # noqa: C
                     .prioritize(self.instance)
                 )
 
-        def get_prefetch_queryset(self, instances, queryset=None):
+        def get_prefetch_querysets(self, instances, querysets=None):
             """
             Prefetch custom fields with inheritance of values for multiple
             instances.
@@ -241,8 +241,10 @@ def create_generic_related_manager_with_inheritance(superclass, rel):  # noqa: C
             prefetch_related (especially in
             django.db.models.query:prefetch_one_level)
             """
-            if queryset is None:
-                queryset = super().get_queryset().select_related("custom_field")
+            if querysets and len(querysets) != 1:
+                raise ValueError("Custom field prefetch accepts one queryset.")
+            queryset = querysets[0] if querysets else super().get_queryset()
+            queryset = queryset.select_related("custom_field")
 
             queryset._add_hints(instance=instances[0])
             queryset = queryset.using(queryset._db or self._db)

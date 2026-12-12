@@ -5,7 +5,6 @@ from functools import reduce
 
 from django.urls import re_path
 
-from ralph.lib.dj_choices import Choices
 from django.apps import apps
 from django.core.exceptions import FieldDoesNotExist
 from django.db.models import Manager, Q
@@ -68,6 +67,7 @@ class JsonViewMixin(object):
 
 class AutocompleteTooltipMixin(object):
     autocomplete_tooltip_fields = []
+    autocomplete_tooltip_choice_classes = {}
 
     @property
     def autocomplete_tooltip(self):
@@ -84,8 +84,11 @@ class AutocompleteTooltipMixin(object):
                 )
                 continue
             value = get_value_by_relation_path(self, field)
-            if isinstance(model_field.choices, Choices):
-                value = model_field.choices.name_from_id(value)
+            choice_class = self.autocomplete_tooltip_choice_classes.get(field) or getattr(
+                model_field, "choice_class", None
+            )
+            if choice_class is not None:
+                value = choice_class.name_from_id(value)
             label = str(model_field.verbose_name)
             if isinstance(value, Manager):
                 value = ", ".join(map(str, value.all()))

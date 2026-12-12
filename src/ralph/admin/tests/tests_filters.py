@@ -330,7 +330,7 @@ class AdminFiltersTestCase(TestCase):
     def test_liquidated_status_filter(self):
         liquidated_filter = LiquidatedStatusFilter(
             request=None,
-            params={"liquidated": "1"},
+            params={"liquidated": ["1"]},
             model=DataCenterAsset,
             model_admin=DataCenterAssetAdmin,
         )
@@ -339,7 +339,7 @@ class AdminFiltersTestCase(TestCase):
 
         liquidated_filter = LiquidatedStatusFilter(
             request=None,
-            params={"liquidated": None},
+            params={},
             model=DataCenterAsset,
             model_admin=DataCenterAssetAdmin,
         )
@@ -421,7 +421,7 @@ class AdminFiltersTestCase(TestCase):
     def test_ip_address_filter(self):
         ipaddress_filter = IPFilter(
             request=None,
-            params={"ip": "10.20.30.40"},
+            params={"ip": ["10.20.30.40"]},
             model=DataCenterAsset,
             model_admin=DataCenterAssetAdmin,
         )

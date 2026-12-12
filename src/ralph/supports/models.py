@@ -117,6 +117,7 @@ class Support(
         through="BaseObjectsSupport",
     )
 
+    autocomplete_tooltip_choice_classes = {"asset_type": ObjectModelType}
     autocomplete_tooltip_fields = [
         "date_from",
         "date_to",
