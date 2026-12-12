@@ -1,5 +1,5 @@
 ---
-name: CI
+name: Focused initial-data diagnosis
 
 on:
   push:
@@ -98,5 +98,12 @@ jobs:
         env:
           DJANGO_SETTINGS_MODULE: ralph.settings.prod
 
-      - name: Test Ralph with coverage
-        run: mise run coverage
+      - name: Run all eight initial-data cases with names
+        shell: bash
+        run: |
+          set -o pipefail
+          uv run --group test test_ralph test \
+            ralph.data_importer.tests.test_commands.TestInitialDataCommand \
+            --verbosity 2 --noinput 2>&1 | tee "$RUNNER_TEMP/initial-data.log"
+          grep -E '^Ran 8 tests' "$RUNNER_TEMP/initial-data.log"
+          ! grep -E 'skipped=|\.\.\. skipped' "$RUNNER_TEMP/initial-data.log"
