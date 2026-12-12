@@ -99,7 +99,7 @@ django-js-asset==4.0.1
     # via django-mptt
 django-money==3.4.1
     # via ralph (pyproject.toml)
-django-mptt==0.14.0
+django-mptt==0.18.0
     # via ralph (pyproject.toml)
 django-prometheus==2.2.0
     # via ralph (pyproject.toml)
