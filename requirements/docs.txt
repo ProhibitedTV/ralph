@@ -110,7 +110,7 @@ django-prometheus==2.2.0
     # via ralph (pyproject.toml)
 django-redis==5.0.0
     # via ralph (pyproject.toml)
-django-reversion==4.0.2
+django-reversion==5.1.0
     # via ralph (pyproject.toml)
 django-rq==2.8.0
     # via ralph (pyproject.toml)

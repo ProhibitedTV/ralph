@@ -575,14 +575,14 @@ wheels = [
 
 [[package]]
 name = "django-reversion"
-version = "4.0.2"
+version = "5.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "django" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e8/5c/8f65df5aab38028cee5fde25bc739071108bb23d22fc7233ba858edbaac0/django-reversion-4.0.2.tar.gz", hash = "sha256:5d33ba944dbf19c7030c9e70e3731248ae34368cf2afede10e0d08fbf89e6f8c", size = 71705, upload-time = "2022-01-30T12:48:07.801Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d8/aa/d7e9d98b23041b24d2b35cefcbbfa51e6e557e8e58c1c1bddabdb0baf13f/django_reversion-5.1.0.tar.gz", hash = "sha256:3309821e5b6fceedcce6b6975f1a9c7fab6ae7c7d0e1276a90e345946fa0dcb8", size = 73178, upload-time = "2024-08-09T21:30:29.613Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b2/2c/72acbaf6009ac05568d4816be2546f8fb785d7d266fe4927c218c09f3eca/django_reversion-4.0.2-py3-none-any.whl", hash = "sha256:095ec684626a07b48a1a32640e30cae93eb2acd3c452a9111f77ac934c2efb91", size = 86921, upload-time = "2022-01-30T12:48:06.337Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/84/898fec51294e6764ab5fdde5db079ca89d528cef039c05447ca41d6f4c74/django_reversion-5.1.0-py3-none-any.whl", hash = "sha256:084d4f117d9e2b4e8dfdfaad83ebb34410a03eed6071c96089e6811fdea82ad3", size = 84857, upload-time = "2024-08-09T21:30:27.761Z" },
 ]
 
 [[package]]
@@ -2075,7 +2075,7 @@ requires-dist = [
     { name = "django-mptt", specifier = "==0.18.0" },
     { name = "django-prometheus", specifier = "==2.2.0" },
     { name = "django-redis", specifier = "==5.0.0" },
-    { name = "django-reversion", specifier = "~=4.0.2" },
+    { name = "django-reversion", specifier = "~=5.1.0" },
     { name = "django-rq", specifier = "==2.8.0" },
     { name = "django-sitetree", specifier = "==1.18.0" },
     { name = "django-taggit" },
