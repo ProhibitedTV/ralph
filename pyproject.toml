@@ -1,6 +1,6 @@
 [build-system]
-build-backend = "setuptools.build_meta"
-requires = ["setuptools<66.0"]
+build-backend = "uv_build"
+requires = ["uv_build>=0.13,<0.14"]
 
 [dependency-groups]
 dev = [
@@ -112,7 +112,6 @@ classifiers = [
   "Framework :: Django",
   "Intended Audience :: System Administrators",
   "Intended Audience :: Information Technology",
-  "License :: OSI Approved :: Apache Software License",
   "Natural Language :: English",
   "Operating System :: POSIX",
   "Operating System :: MacOS :: MacOS X",
@@ -124,7 +123,8 @@ classifiers = [
 ]
 description = "Advanced Asset Management and DCIM system for data center and back office."
 keywords = []
-license = {text = "Apache Software License v2.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 readme = "README.md"
 name = "Ralph"
 requires-python = ">=3.10.0,<3.11"
@@ -148,15 +148,16 @@ default = "ralph.accounts.views:get_asset_list_class"
 [project.entry-points."ralph.cloud_sync_processors"]
 noop = "ralph.virtual.processors.noop:endpoint"
 
-[tool.setuptools]
-package-dir = {"" = "src"}
-include-package-data = true
-zip-safe = false
-platforms = ["any"]
-
-[tool.setuptools.packages.find]
-where = ["src"]
-namespaces = false
+[tool.uv.build-backend]
+module-name = "ralph"
+source-include = ["AUTHORS", "requirements/**", "get_version.sh", "scripts/**"]
+source-exclude = [
+  "/src/ralph/settings/*local.py",
+  "/src/ralph/urls/*local.py",
+  "/src/ralph/cross_validator/settings_local.py",
+  "/src/ralph/var",
+  "*.egg-info",
+]
 
 [tool.ruff]
 exclude = [

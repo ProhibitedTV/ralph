@@ -2,9 +2,9 @@ name: Wheel packaging contract
 
 on:
   push:
-    branches: [qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py]
+    branches: [qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py, modernization/uv-build-backend]
   pull_request:
-    branches: [integration/django52-runtime-backports, qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata]
+    branches: [integration/django52-runtime-backports, qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py]
   workflow_dispatch:
 
 permissions:
@@ -31,7 +31,23 @@ jobs:
       - name: Build wheel without publishing
         run: |
           mise install uv
-          mise exec -- uv build --wheel --python 3.10 --out-dir "$RUNNER_TEMP/ralph-wheel"
+          # A synthetic local settings file must never enter the distribution.
+          printf '# CI packaging exclusion sentinel\n' > src/ralph/settings/local.py
+          mise exec -- uv build --python 3.10 --out-dir "$RUNNER_TEMP/ralph-wheel"
+          rm src/ralph/settings/local.py
 
       - name: Inspect package contract
-        run: python3 scripts/check_wheel_contract.py "$RUNNER_TEMP"/ralph-wheel/*.whl
+        run: |
+          python3 scripts/check_wheel_contract.py "$RUNNER_TEMP"/ralph-wheel/*.whl
+          python3 - "$RUNNER_TEMP"/ralph-wheel/*.tar.gz <<'PY'
+          import sys
+          import tarfile
+          with tarfile.open(sys.argv[1]) as archive:
+              names = {name.partition("/")[2] for name in archive.getnames()}
+              assert "LICENSE" in names
+              assert "AUTHORS" in names
+              assert "requirements/prod.txt" in names
+              assert "src/ralph/settings/local.py" not in names
+              assert "setup.py" not in names
+          PY
+          mise exec -- uv lock --check
