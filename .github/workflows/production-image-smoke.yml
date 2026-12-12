@@ -2,7 +2,7 @@ name: Production image smoke test
 
 on:
   push:
-    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend, modernization/wrapt-2]
+    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend, modernization/wrapt-2, modernization/debtcollector-3]
   pull_request:
     branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, integration/django52-validated-cleanups]
   workflow_dispatch:

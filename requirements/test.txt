@@ -25,7 +25,6 @@ autopage==0.6.0
 babel==2.11.0
     # via
     #   ralph (pyproject.toml)
-    #   debtcollector
     #   py-moneyed
     #   sphinx
 boto3==1.43.117
@@ -65,7 +64,7 @@ cryptography==49.0.0
     #   social-auth-core
 ddt==1.7.2
     # via ralph (pyproject.toml:test)
-debtcollector==1.3.0
+debtcollector==3.1.0
     # via
     #   ralph (pyproject.toml)
     #   oslo-config
@@ -310,7 +309,6 @@ parso==0.8.7
 pbr==6.1.1
     # via
     #   ralph (pyproject.toml)
-    #   debtcollector
     #   keystoneauth1
     #   openstacksdk
     #   os-service-types
@@ -481,7 +479,6 @@ simplejson==3.8.2
 six==1.16.0
     # via
     #   ralph (pyproject.toml)
-    #   debtcollector
     #   faker
     #   pyhermes
     #   python-dateutil
