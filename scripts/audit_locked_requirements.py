@@ -49,7 +49,7 @@ def audit(output):
         total += len(differences)
         for key, version in {"prettytable": "3.18.0", "simplejson": "4.1.1",
                              "wrapt": "2.3.0", "msgpack": "1.2.1",
-                             "debtcollector": "3.1.0"}.items():
+                             "debtcollector": "3.1.0", "setuptools": "81.0.0"}.items():
             assert new.get(key) == {version}, (name, key, new.get(key))
         assert "msgpack-python" not in new, name
     print(f"\nTotal group/package pin differences: {total}")

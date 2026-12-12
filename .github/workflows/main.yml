@@ -239,6 +239,23 @@ jobs:
           assert client is not None
           PY
 
+      - name: Verify transitional setuptools compatibility
+        run: |
+          mise exec -- uv pip check
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from importlib.metadata import version
+          import pkg_resources
+          import markdown
+          import pbr
+          import glanceclient
+          import novaclient
+
+          assert version("setuptools") == "81.0.0"
+          assert markdown.markdown("**Ralph**") == "<p><strong>Ralph</strong></p>"
+          assert pkg_resources.get_distribution("ralph").version == version("ralph")
+          assert pbr is not None and glanceclient is not None and novaclient is not None
+          PY
+
       - name: Check formatting
         run: mise run checks
 
