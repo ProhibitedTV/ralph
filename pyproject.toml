@@ -148,6 +148,16 @@ default = "ralph.accounts.views:get_asset_list_class"
 [project.entry-points."ralph.cloud_sync_processors"]
 noop = "ralph.virtual.processors.noop:endpoint"
 
+[tool.setuptools]
+package-dir = {"" = "src"}
+include-package-data = true
+zip-safe = false
+platforms = ["any"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+namespaces = false
+
 [tool.ruff]
 exclude = [
   "*local.py",
