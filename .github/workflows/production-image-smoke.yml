@@ -2,9 +2,9 @@ name: Production image smoke test
 
 on:
   push:
-    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend]
+    branches: [qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, qa/django52-authenticated-smoke, integration/django52-validated-cleanups, integration/django52-runtime-backports, modernization/remove-setup-py, modernization/uv-build-backend, integration/uv-build-versioned-runtime]
   pull_request:
-    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, integration/django52-validated-cleanups]
+    branches: [ng, modernization/django52, qa/django52-production-image, qa/django52-container-startup, qa/django52-dual-db-startup, integration/django52-validated-cleanups, modernization/uv-build-backend]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
           docker run --rm --network none \
             --entrypoint /opt/ralph/ralph-core/bin/python ralph-ci:smoke -c '
           import sys
+          from importlib.metadata import version
           import django
           import MySQLdb
           import psycopg
@@ -46,6 +47,8 @@ jobs:
           import ralph
           print("Python:", sys.version)
           print("Django:", django.get_version())
+          assert version("ralph") == "3.0.0", version("ralph")
+          print("Installed Ralph release:", version("ralph"))
           assert sys.version_info[:2] == (3, 10), sys.version
           assert django.VERSION[:2] == (5, 2), django.get_version()
           '

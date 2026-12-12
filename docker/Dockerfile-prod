@@ -37,8 +37,15 @@ RUN uv sync --locked --no-group dev --no-group test --no-install-project
 COPY . .
 COPY --from=assets /app/src/ralph/static ./src/ralph/static
 COPY --from=assets /app/src/ralph/admin/static ./src/ralph/admin/static
-RUN RALPH_VERSION="$RALPH_VERSION" \
-    uv sync --locked --no-group dev --no-group test --no-editable
+RUN if [ -n "$RALPH_VERSION" ]; then \
+        "$UV_PROJECT_ENVIRONMENT/bin/python" scripts/build_release_wheel.py \
+            --version "$RALPH_VERSION" --out-dir /tmp/ralph-wheel && \
+        uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" \
+            --no-deps /tmp/ralph-wheel/*.whl && \
+        rm -rf /tmp/ralph-wheel; \
+    else \
+        uv sync --locked --no-group dev --no-group test --no-editable; \
+    fi
 
 
 # Stage 3: runtime
