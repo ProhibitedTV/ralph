@@ -212,6 +212,33 @@ jobs:
           assert debtcollector is not None and client is not None
           PY
 
+      - name: Verify modern Debtcollector and Oslo compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import warnings
+          from importlib.metadata import version
+          from debtcollector import moves
+          from oslo_config import cfg
+          from oslo_utils import timeutils
+          from keystoneclient import client
+
+          assert version("debtcollector") == "3.1.0"
+          def current(value):
+              return value + 1
+
+          with warnings.catch_warnings(record=True) as caught:
+              warnings.simplefilter("always")
+              legacy = moves.moved_function(current, "legacy", __name__)
+              assert legacy(4) == 5
+          assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+
+          config = cfg.ConfigOpts()
+          config.register_opt(cfg.StrOpt("asset", default="Ralph"))
+          assert config.asset == "Ralph"
+          assert timeutils.utcnow() is not None
+          assert client is not None
+          PY
+
       - name: Check formatting
         run: mise run checks
 
