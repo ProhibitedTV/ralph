@@ -2,9 +2,9 @@ name: Production image smoke test
 
 on:
   push:
-    branches: [qa/django52-production-image]
+    branches: [qa/django52-production-image, qa/django52-container-startup]
   pull_request:
-    branches: [ng, modernization/django52]
+    branches: [ng, modernization/django52, qa/django52-production-image]
   workflow_dispatch:
 
 permissions:
@@ -52,6 +52,58 @@ jobs:
           test -x /var/local/ralph/docker-entrypoint.sh
           test -s /usr/share/ralph/static/admin/css/base.css
           '
+
+      - name: Start isolated database and cache
+        run: |
+          docker network create --internal ralph-ci-net
+          docker run -d --name ralph-ci-db --network ralph-ci-net \
+            -e MYSQL_ROOT_PASSWORD=ci-root-only \
+            -e MYSQL_DATABASE=ralph_ng -e MYSQL_USER=ralph_ng \
+            -e MYSQL_PASSWORD=ci-db-only mysql:8.4
+          docker run -d --name ralph-ci-redis --network ralph-ci-net redis:7.4
+          for attempt in $(seq 1 60); do
+            if docker exec ralph-ci-db mysql -uralph_ng -pci-db-only -h127.0.0.1 ralph_ng -e 'SELECT 1' >/dev/null 2>&1 && \
+               docker exec ralph-ci-redis redis-cli ping | grep -qx PONG; then
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Initialize and start packaged Ralph
+        run: |
+          args=(--network ralph-ci-net -e DATABASE_HOST=ralph-ci-db
+            -e DATABASE_PASSWORD=ci-db-only -e REDIS_HOST=ralph-ci-redis
+            -e SECRET_KEY=ci-only-not-for-deployment
+            -e RALPH_DEFAULT_SUPERUSER_NAME=ci-admin
+            -e RALPH_DEFAULT_SUPERUSER_PASSWORD=ci-admin-only)
+          timeout 300 docker run --name ralph-ci-init "${args[@]}" ralph-ci:smoke init
+          docker run -d --name ralph-ci-web "${args[@]}" ralph-ci:smoke start
+
+      - name: Verify HTTP health and login page
+        run: |
+          for attempt in $(seq 1 45); do
+            if docker exec ralph-ci-web curl -fsS --max-time 5 http://127.0.0.1:8000/status/health | grep -qx Healthy; then
+              docker exec ralph-ci-web curl -fsS --max-time 5 http://127.0.0.1:8000/status/ping | grep -qx pong
+              docker exec ralph-ci-web curl -fsS --max-time 10 http://127.0.0.1:8000/login/ >/dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          exit 1
+
+      - name: Capture startup diagnostics on failure
+        if: failure()
+        run: |
+          for container in ralph-ci-db ralph-ci-redis ralph-ci-init ralph-ci-web; do
+            docker logs --tail 100 "$container" || true
+          done
+
+      - name: Remove disposable startup containers
+        if: always()
+        run: |
+          docker rm -fv ralph-ci-web ralph-ci-init ralph-ci-db ralph-ci-redis || true
+          docker network rm ralph-ci-net || true
 
       - name: Remove local smoke image
         if: always()
