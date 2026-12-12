@@ -2,9 +2,9 @@ name: Wheel packaging contract
 
 on:
   push:
-    branches: [qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py, modernization/uv-build-backend]
+    branches: [qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py, modernization/uv-build-backend, integration/uv-build-versioned-runtime]
   pull_request:
-    branches: [integration/django52-runtime-backports, qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py]
+    branches: [integration/django52-runtime-backports, qa/django52-wheel-contract, modernization/declarative-entry-points, modernization/declarative-project-metadata, modernization/remove-setup-py, modernization/uv-build-backend]
   workflow_dispatch:
 
 permissions:
@@ -50,4 +50,16 @@ jobs:
               assert "src/ralph/settings/local.py" not in names
               assert "setup.py" not in names
           PY
+          mise exec -- uv lock --check
+
+      - name: Verify release and snapshot wheel versions
+        run: |
+          mise exec -- uv run --no-project --python 3.10 python -m unittest discover -s scripts -p test_release_wheel.py
+          mise exec -- uv run --no-project --python 3.10 python scripts/build_release_wheel.py --version "$RALPH_VERSION" --out-dir "$RUNNER_TEMP/release-wheel"
+          mise exec -- uv run --no-project --python 3.10 python scripts/build_release_wheel.py --version 20260101.2-Feature--branch-SNAPSHOT --out-dir "$RUNNER_TEMP/snapshot-wheel"
+          python3 scripts/check_wheel_contract.py "$RUNNER_TEMP"/release-wheel/*.whl
+          python3 scripts/check_wheel_contract.py "$RUNNER_TEMP"/snapshot-wheel/*.whl
+          test -f "$RUNNER_TEMP/release-wheel/ralph-20260101.1-py3-none-any.whl"
+          test -f "$RUNNER_TEMP/snapshot-wheel/ralph-20260101.2.dev0+feature.branch-py3-none-any.whl"
+          git diff --exit-code -- pyproject.toml uv.lock
           mise exec -- uv lock --check
