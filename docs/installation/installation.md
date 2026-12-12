@@ -47,7 +47,8 @@ On a fresh installation, start the supporting services, then initialize Ralph:
 
 This waits for the database, applies migrations, rebuilds the menu and
 creates the configured superuser if it does not already exist. It does not
-prompt for credentials or reset an existing account's password. On a slow first
+prompt for credentials or reset an existing account's password. Initial
+migrations can take several minutes. On a slow first
 boot, if `init` times out waiting for MySQL, check `docker compose logs db`
 and retry once MySQL is ready.
 
@@ -58,8 +59,9 @@ and retry once MySQL is ready.
 This starts the core services without building the optional Inkpy PDF worker.
 
 Open `http://127.0.0.1:8080` on the Docker host and sign in with the superuser
-account created during initialization. Run `docker compose ps` if the page does
-not load.
+account created during initialization. The proxy can take a short time to
+start after the web service comes up. If the page still does not load, check
+`docker compose ps` and `docker compose logs web nginx`.
 
 ### Upgrades
 
