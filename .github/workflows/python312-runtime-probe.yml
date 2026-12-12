@@ -1,0 +1,329 @@
+---
+name: CI
+
+on:
+  push:
+    branches: [qa/python312-runtime-probe]
+  pull_request:
+    branches: [modernization/setuptools-81]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Tests
+    runs-on: ubuntu-22.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        db-engine: ["ci-psql", "ci-mysql"]
+    env:
+        MISE_ENV: ${{ matrix.db-engine }}
+        DATABASE_USER: ralph_ng
+        DATABASE_PASSWORD: ralph_ng
+    services:
+      postgres:
+        image: postgres:14.17
+        env:
+          POSTGRES_USER: ralph_ng
+          POSTGRES_PASSWORD: ralph_ng
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_USER: ralph_ng
+          MYSQL_PASSWORD: ralph_ng
+          MYSQL_DATABASE: ralph_ng
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd "mysqladmin ping --silent"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+
+    steps:
+      - name: Grant test database permissions for MySQL
+        if: matrix.db-engine == 'ci-mysql'
+        run: |
+          mysql -h127.0.0.1 -uroot -proot -e "GRANT ALL PRIVILEGES ON *.* TO 'ralph_ng'@'%' WITH GRANT OPTION;"
+          mysql -h127.0.0.1 -uroot -proot -e "FLUSH PRIVILEGES;"
+
+      - name: Checkout source code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Unshallow local copy
+        run: git fetch --prune --unshallow
+
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get -y --no-install-recommends install pkg-config libmysqlclient-dev libldap2-dev libsasl2-dev libssl-dev
+
+      - name: Prepare temporary Python 3.12 project metadata
+        run: |
+          cp uv.lock "$RUNNER_TEMP/python310.lock"
+          python3 - <<'PY'
+          from pathlib import Path
+
+          for filename, old, new in [
+              ("pyproject.toml", 'requires-python = ">=3.10.0,<3.11"',
+               'requires-python = ">=3.12.0,<3.13"'),
+              ("mise.toml", 'python = "3.10"', 'python = "3.12"'),
+          ]:
+              path = Path(filename)
+              text = path.read_text()
+              assert text.count(old) == 1, filename
+              path.write_text(text.replace(old, new))
+          PY
+
+      - name: Install and configure Mise
+        run: |
+          curl https://mise.run | sh
+          echo "$HOME/.local/share/mise/bin" >> $GITHUB_PATH
+          echo "$HOME/.local/share/mise/shims" >> $GITHUB_PATH
+
+      - name: Mise install tools
+        run: |
+          mise install uv ruff python
+
+      - name: Resolve candidate Python 3.12 lock
+        run: |
+          mise exec -- uv lock --python 3.12
+          mise exec -- uv run --no-project --python 3.12 python - <<'PY'
+          import os
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          assert sys.version_info[:2] == (3, 12)
+          def versions(path):
+              packages = tomllib.loads(Path(path).read_text())["package"]
+              result = {}
+              for package in packages:
+                  result.setdefault(package["name"], set()).add(package["version"])
+              return result
+
+          before = versions(Path(os.environ["RUNNER_TEMP"]) / "python310.lock")
+          after = versions("uv.lock")
+          changes = sorted(name for name in before.keys() | after.keys()
+                           if before.get(name) != after.get(name))
+          print("Python 3.12 resolver package changes:", len(changes))
+          for name in changes:
+              print(name, sorted(before.get(name, ())), "->", sorted(after.get(name, ())))
+          PY
+
+      - name: Verify locked dependency metadata
+        run: mise exec -- uv lock --check
+
+      - name: Verify locked editable installation
+        run: |
+          mise exec -- uv sync --locked --python 3.12
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import json
+          import sys
+          from importlib.metadata import distribution
+          from pathlib import Path
+
+          import ralph
+
+          assert sys.version_info[:2] == (3, 12)
+          dist = distribution("ralph")
+          direct_url = json.loads(dist.read_text("direct_url.json"))
+          assert direct_url["dir_info"]["editable"] is True
+          assert Path(ralph.__file__).resolve().is_relative_to(Path("src/ralph").resolve())
+          scripts = {ep.name: ep.value for ep in dist.entry_points
+                     if ep.group == "console_scripts"}
+          assert scripts["ralph"] == "ralph.__main__:prod"
+          assert scripts["dev_ralph"] == "ralph.__main__:dev"
+          assert scripts["test_ralph"] == "ralph.__main__:test"
+          assert scripts["validate_ralph"] == "ralph.cross_validator.__main__:main"
+          print("Locked editable install and all Ralph console entry points verified")
+          PY
+
+      - name: Verify unique MessagePack provider
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from importlib.metadata import PackageNotFoundError, version
+          import msgpack
+          from oslo_serialization import msgpackutils
+
+          try:
+              version("msgpack-python")
+          except PackageNotFoundError:
+              pass
+          else:
+              raise AssertionError("Obsolete overlapping msgpack-python is installed")
+          assert msgpack.__version__ == version("msgpack")
+          payload = {"text": "Ralph", "binary": b"\x00\xff", "values": [1, None, True]}
+          assert msgpack.unpackb(msgpack.packb(payload, use_bin_type=True), raw=False) == payload
+          assert msgpackutils.loads(msgpackutils.dumps(payload)) == payload
+          PY
+
+      - name: Verify modern table formatting and OpenStack CLI compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import io
+          from argparse import Namespace
+          from importlib.metadata import version
+          from prettytable import PrettyTable
+          from cliff.formatters.table import TableFormatter
+          import glanceclient
+          import novaclient
+
+          assert version("prettytable") == "3.18.0"
+          table = PrettyTable(["Asset", "Status"])
+          table.add_row(["Ralph", "Ready"])
+          assert "Ralph" in table.get_string()
+          assert "Ready" in table.get_string()
+          output = io.StringIO()
+          TableFormatter().emit_list(
+              ["Asset", "Status"], [("Ralph", "Ready")],
+              output, Namespace(max_width=0, fit_width=False, print_empty=False),
+          )
+          assert "Ralph" in output.getvalue()
+          assert "Ready" in output.getvalue()
+          assert glanceclient is not None and novaclient is not None
+          PY
+
+      - name: Verify modern JSON compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from decimal import Decimal
+          from importlib.metadata import version
+          import simplejson
+          import requests
+          from requests.exceptions import JSONDecodeError
+
+          assert version("simplejson") == "4.1.1"
+          payload = {"asset": "Ralph", "amount": Decimal("12.34"), "values": [1, None, True]}
+          assert simplejson.loads(simplejson.dumps(payload), use_decimal=True) == payload
+          response = requests.Response()
+          response.encoding = "utf-8"
+          response._content = b'{"asset":"Ralph","active":true}'
+          assert response.json() == {"asset": "Ralph", "active": True}
+          response._content = b'not JSON'
+          try:
+              response.json()
+          except JSONDecodeError:
+              pass
+          else:
+              raise AssertionError("Malformed JSON was accepted")
+          PY
+
+      - name: Verify modern Wrapt and dependent imports
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import warnings
+          from importlib.metadata import version
+          import wrapt
+          import debtcollector
+          from glanceclient import client
+          from debtcollector import removals
+
+          assert version("wrapt") == "2.3.0"
+
+          @wrapt.decorator
+          def doubled(wrapped, instance, args, kwargs):
+              return 2 * wrapped(*args, **kwargs)
+
+          @doubled
+          def value(x):
+              return x + 1
+
+          assert value(4) == 10
+          assert value.__name__ == "value"
+
+          @removals.remove
+          def legacy():
+              return "Ralph"
+
+          with warnings.catch_warnings(record=True) as caught:
+              warnings.simplefilter("always")
+              assert legacy() == "Ralph"
+          assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+          assert debtcollector is not None and client is not None
+          PY
+
+      - name: Verify modern Debtcollector and Oslo compatibility
+        run: |
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          import warnings
+          from importlib.metadata import version
+          from debtcollector import moves
+          from oslo_config import cfg
+          from oslo_utils import timeutils
+          from keystoneclient import client
+
+          assert version("debtcollector") == "3.1.0"
+          def current(value):
+              return value + 1
+
+          with warnings.catch_warnings(record=True) as caught:
+              warnings.simplefilter("always")
+              legacy = moves.moved_function(current, "legacy", __name__)
+              assert legacy(4) == 5
+          assert any(issubclass(w.category, DeprecationWarning) for w in caught)
+
+          config = cfg.ConfigOpts()
+          config.register_opt(cfg.StrOpt("asset", default="Ralph"))
+          assert config.asset == "Ralph"
+          assert timeutils.utcnow() is not None
+          assert client is not None
+          PY
+
+      - name: Verify transitional setuptools compatibility
+        run: |
+          mise exec -- uv pip check
+          mise exec -- uv run --locked --no-sync python - <<'PY'
+          from importlib.metadata import version
+          import pkg_resources
+          import markdown
+          import pbr
+          import glanceclient
+          import novaclient
+
+          assert version("setuptools") == "81.0.0"
+          assert markdown.markdown("**Ralph**") == "<p><strong>Ralph</strong></p>"
+          assert pkg_resources.get_distribution("ralph").version == version("ralph")
+          assert pbr is not None and glanceclient is not None and novaclient is not None
+          PY
+
+      - name: Check formatting
+        run: mise run checks
+
+      - name: Check missing migrations
+        run: mise run check-missing-migrations
+
+      - name: Test Ralph's test settings
+        run: mise run manage >/dev/null
+        env:
+          DJANGO_SETTINGS_MODULE: ralph.settings.test
+
+      - name: Test Ralph's prod settings
+        run: mise run manage >/dev/null
+        env:
+          DJANGO_SETTINGS_MODULE: ralph.settings.prod
+
+      - name: Test Ralph with coverage
+        run: mise run coverage
