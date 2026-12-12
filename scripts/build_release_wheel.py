@@ -5,6 +5,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -63,7 +64,7 @@ def build(version: str, output: Path) -> None:
         project = stage / "pyproject.toml"
         project.write_text(versioned_project(project.read_text(), version))
         subprocess.run(
-            ["uv", "build", "--wheel", "--python", "3.10", "--out-dir", str(output)],
+            ["uv", "build", "--wheel", "--python", sys.executable, "--out-dir", str(output)],
             cwd=stage,
             env={**os.environ, "RALPH_VERSION": version},
             check=True,
