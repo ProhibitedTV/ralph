@@ -2,9 +2,9 @@ name: Wheel packaging contract
 
 on:
   push:
-    branches: [qa/django52-wheel-contract]
+    branches: [qa/django52-wheel-contract, modernization/declarative-entry-points]
   pull_request:
-    branches: [integration/django52-runtime-backports]
+    branches: [integration/django52-runtime-backports, qa/django52-wheel-contract]
   workflow_dispatch:
 
 permissions:
