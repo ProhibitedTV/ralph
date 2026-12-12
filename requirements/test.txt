@@ -476,7 +476,7 @@ setuptools==65.7.0
     #   prettytable
 shellingham==1.5.4
     # via typer
-simplejson==3.8.2
+simplejson==4.1.1
     # via ralph (pyproject.toml)
 six==1.16.0
     # via

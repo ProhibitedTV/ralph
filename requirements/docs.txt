@@ -444,7 +444,7 @@ setuptools==65.7.0
     #   markdown
     #   pbr
     #   prettytable
-simplejson==3.8.2
+simplejson==4.1.1
     # via ralph (pyproject.toml)
 six==1.16.0
     # via
