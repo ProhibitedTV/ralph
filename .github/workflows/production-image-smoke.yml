@@ -1,0 +1,58 @@
+name: Production image smoke test
+
+on:
+  push:
+    branches: [qa/django52-production-image]
+  pull_request:
+    branches: [ng, modernization/django52]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Build production image without publishing
+        run: |
+          docker build --file docker/Dockerfile-prod \
+            --build-arg RALPH_VERSION=3.0.0 \
+            --tag ralph-ci:smoke .
+
+      - name: Verify installed runtime and native dependencies
+        run: |
+          docker run --rm --network none \
+            --entrypoint /opt/ralph/ralph-core/bin/python ralph-ci:smoke -c '
+          import sys
+          import django
+          import MySQLdb
+          import psycopg
+          import ldap
+          import redis
+          import gunicorn
+          import ralph
+          print("Python:", sys.version)
+          print("Django:", django.get_version())
+          assert sys.version_info[:2] == (3, 10), sys.version
+          assert django.VERSION[:2] == (5, 2), django.get_version()
+          '
+
+      - name: Verify packaged entry points and collected static assets
+        run: |
+          docker run --rm --network none --entrypoint /bin/sh ralph-ci:smoke -ec '
+          test -x /opt/ralph/ralph-core/bin/ralph
+          test -x /opt/ralph/ralph-core/bin/gunicorn
+          test -x /var/local/ralph/docker-entrypoint.sh
+          test -s /usr/share/ralph/static/admin/css/base.css
+          '
+
+      - name: Remove local smoke image
+        if: always()
+        run: docker image rm ralph-ci:smoke || true
