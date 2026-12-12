@@ -102,7 +102,7 @@ dependencies = [
   "statsd<4.0.0",
   "stevedore",
   "tblib>=3.1.0",
-  "wrapt==1.10.6"
+  "wrapt>=2.3,<3"
 ]
 authors = [
   {name = "Allegro.pl Sp. z o.o. and Contributors", email = "opensource@allegro.pl"}

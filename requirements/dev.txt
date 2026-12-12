@@ -649,7 +649,7 @@ wcwidth==0.8.2
     #   urwid
 werkzeug==0.16.1
     # via ralph (pyproject.toml:dev)
-wrapt==1.10.6
+wrapt==2.3.0
     # via
     #   ralph (pyproject.toml)
     #   debtcollector

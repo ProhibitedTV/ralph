@@ -513,7 +513,7 @@ wcwidth==0.8.2
     # via
     #   cmd2
     #   prettytable
-wrapt==1.10.6
+wrapt==2.3.0
     # via
     #   ralph (pyproject.toml)
     #   debtcollector
