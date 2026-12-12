@@ -185,8 +185,6 @@ mdurl==0.1.2
     # via markdown-it-py
 msgpack==1.2.1
     # via oslo-serialization
-msgpack-python==0.4.7
-    # via ralph (pyproject.toml)
 mysqlclient==2.3.2
     # via ralph (pyproject.toml)
 netaddr==0.10.1
